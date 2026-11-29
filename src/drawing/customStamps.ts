@@ -5,6 +5,7 @@ export function makeEmojiStamp(text: string): ToolDef {
     label: `Custom ${text}`,
     kind: "stamp",
     size: 60,
+    rotatable: true,
     draw: (ctx, size) => {
       ctx.save();
       ctx.font = `${size}px serif`;
@@ -24,6 +25,7 @@ export function loadImageStamp(url: string, label: string): Promise<ToolDef> {
       resolve({
         label,
         kind: "stamp",
+        rotatable: true,
         size: 60,
         draw: (ctx, size) => {
           const scale = size / Math.max(img.width, img.height);

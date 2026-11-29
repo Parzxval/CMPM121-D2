@@ -20,6 +20,7 @@ export interface ToolDef {
   kind: "marker" | "line" | "stamp";
   size: number;
   draw?: StampDraw;
+  rotatable?: boolean;
 }
 
 //drawing helper used by presets and custom images

@@ -19,7 +19,7 @@ import { ClearCmd } from "./clear.ts";
 import { exportPNG } from "./export.ts";
 
 //Shared Types
-import type { DragCmd, Point, ToolDef } from "./drawing/types.ts";
+import type { DragCmd, Point, StampDraw, ToolDef } from "./drawing/types.ts";
 
 //Drawing History
 import { addCommand, commands, redo, redoStack, undo } from "./history.ts";
@@ -102,6 +102,8 @@ customStampList.style.display = "contents";
 stampOptions.append(customStampButton, customStampList);
 
 let customImageCount = 0;
+
+let stampRotation = 0;
 
 function addCustomTool(tool: ToolDef) {
   tools.push(tool); //tools and toolButtons must stay the same length
@@ -217,9 +219,25 @@ let currentTool: ToolDef = tools[0];
 //creates the corresponding mark for the selected tool
 function createStroke(start: Point): DragCmd {
   if (currentTool.kind === "stamp" && currentTool.draw !== undefined) {
+    const baseDraw = currentTool.draw;
+    const rotation = currentTool.rotatable ? stampRotation : 0;
+    console.log(currentTool.label, currentTool.rotatable, stampRotation);
+    const draw: StampDraw = rotation === 0 ? baseDraw : (
+      ctx,
+      size,
+      color,
+      lineWidth,
+      angle,
+    ) => {
+      ctx.save();
+      ctx.rotate(rotation);
+      baseDraw(ctx, size, color, lineWidth, angle);
+      ctx.restore();
+    };
+
     return new StampMark(
       start,
-      currentTool.draw,
+      draw,
       currentColor,
       stampSize,
       stampLineWidth,
@@ -449,6 +467,10 @@ createSizeSlider("Stamp Size", 10, 200, stampSize, (value) => {
 
 createSizeSlider("Stamp Line Size", 1, 20, stampLineWidth, (value) => {
   stampLineWidth = value;
+}, stampOptions);
+
+createSizeSlider("Custom Image/Emoji Rotation", 0, 360, 0, (value) => {
+  stampRotation = value * Math.PI / 180;
 }, stampOptions);
 
 createSizeSlider("Floor Angle (°)", 1, 45, 30, (value) => {
