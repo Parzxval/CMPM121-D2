@@ -221,7 +221,6 @@ function createStroke(start: Point): DragCmd {
   if (currentTool.kind === "stamp" && currentTool.draw !== undefined) {
     const baseDraw = currentTool.draw;
     const rotation = currentTool.rotatable ? stampRotation : 0;
-    console.log(currentTool.label, currentTool.rotatable, stampRotation);
     const draw: StampDraw = rotation === 0 ? baseDraw : (
       ctx,
       size,
