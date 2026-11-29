@@ -19,10 +19,17 @@ import { ClearCmd } from "./clear.ts";
 import { exportPNG } from "./export.ts";
 
 //Shared Types
-import type { DragCmd, Point, StampDraw } from "./drawing/types.ts";
+import type { DragCmd, Point, ToolDef } from "./drawing/types.ts";
 
 //Drawing History
 import { addCommand, commands, redo, redoStack, undo } from "./history.ts";
+
+//Custom Stamps
+import {
+  isImageSource,
+  loadImageStamp,
+  makeEmojiStamp,
+} from "./drawing/customStamps.ts";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
@@ -86,6 +93,44 @@ stampOptions.className = "option-group";
 const settingsOptions = document.createElement("div");
 settingsOptions.className = "option-group";
 
+const customStampButton = document.createElement("button");
+customStampButton.textContent = "+ Custom Stamp";
+
+const customStampList = document.createElement("div");
+customStampList.style.display = "contents";
+
+stampOptions.append(customStampButton, customStampList);
+
+let customImageCount = 0;
+
+function addCustomTool(tool: ToolDef) {
+  tools.push(tool); //tools and toolButtons must stay the same length
+  addToolButton(tool, customStampList);
+  selectTool(tool);
+}
+
+customStampButton.addEventListener("click", async () => {
+  const input = prompt("Enter an emoji, or an image URL:")?.trim();
+  if (!input) return;
+
+  if (isImageSource(input)) {
+    try {
+      const tool = await loadImageStamp(
+        input,
+        `Custom Image ${customImageCount + 1}`,
+      );
+      customImageCount++;
+      addCustomTool(tool);
+    } catch {
+      alert(
+        "Couldn't load that image (bad URL, or the site blocks cross-origin use).",
+      );
+    }
+  } else {
+    addCustomTool(makeEmojiStamp(input));
+  }
+});
+
 toolbar.append(brushTab, lineTab, stampTab, settingsTab);
 brushTab.classList.add("selected"); //default selected tab
 
@@ -124,14 +169,6 @@ function redraw() {
     createStroke(hoverPoint).display(ctx);
     ctx.restore();
   }
-}
-
-//interface to create different tools based on tool data
-interface ToolDef {
-  label: string; //button label
-  kind: "marker" | "line" | "stamp";
-  size: number;
-  draw?: StampDraw;
 }
 
 const tools: ToolDef[] = [

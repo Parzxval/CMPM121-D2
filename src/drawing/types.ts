@@ -15,6 +15,13 @@ export interface DragCmd extends DrawCmd {
   drag(pt: Point): void;
 }
 
+export interface ToolDef {
+  label: string;
+  kind: "marker" | "line" | "stamp";
+  size: number;
+  draw?: StampDraw;
+}
+
 //drawing helper used by presets and custom images
 export type StampDraw = (
   ctx: CanvasRenderingContext2D,
